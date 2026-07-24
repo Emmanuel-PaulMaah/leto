@@ -9,11 +9,11 @@ export async function startServer(
     stderr: "pipe"
   });
 
-  subprocess.stdout?.on("data", (data) => {
+  subprocess.stdout?.on("data", (data: Buffer) => {
     process.stdout.write(data);
   });
 
-  subprocess.stderr?.on("data", (data) => {
+  subprocess.stderr?.on("data", (data: Buffer) => {
     process.stderr.write(data);
   });
 

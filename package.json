@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "tsx src/index.ts",
     "build": "tsc",
+    "cli": "tsx src/index.ts",
     "start": "node dist/index.js"
   },
   "keywords": [
@@ -18,5 +19,8 @@
     "qr",
     "development"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.1.1"
+  }
 }
