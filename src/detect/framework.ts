@@ -1,4 +1,5 @@
-import type { PackageJson } from "../utils/package";
+import type { PackageJson } from "../utils/package.js";
+import type { PackageManager } from "../package-manager/detect.js";
 
 export interface Framework {
   id: string;
@@ -6,7 +7,7 @@ export interface Framework {
 
   detect(pkg: PackageJson): boolean;
 
-  command(pkg: PackageJson): {
+  command(pm: PackageManager): {
     cmd: string;
     args: string[];
   };

@@ -1,5 +1,5 @@
-import type { Framework } from "./framework";
-import type { PackageJson } from "../utils/package";
+import type { Framework } from "./framework.js";
+import type { PackageJson } from "../utils/package.js";
 
 export const frameworks: Framework[] = [
   {
@@ -13,12 +13,33 @@ export const frameworks: Framework[] = [
       );
     },
 
-    command() {
-      return {
-        cmd: "npm",
-        args: ["run", "dev", "--", "--host"]
-      };
-    }
+    command(pm) {
+      switch (pm) {
+        case "pnpm":
+          return {
+            cmd: "pnpm",
+            args: ["dev", "--host"],
+          };
+
+        case "yarn":
+          return {
+            cmd: "yarn",
+            args: ["dev", "--host"],
+          };
+
+        case "bun":
+          return {
+            cmd: "bun",
+            args: ["run", "dev", "--host"],
+          };
+
+        default:
+          return {
+            cmd: "npm",
+            args: ["run", "dev", "--", "--host"],
+          };
+      }
+    },
   },
 
   {
@@ -32,12 +53,33 @@ export const frameworks: Framework[] = [
       );
     },
 
-    command() {
-      return {
-        cmd: "npm",
-        args: ["run", "dev", "--", "--hostname", "0.0.0.0"]
-      };
-    }
+    command(pm) {
+      switch (pm) {
+        case "pnpm":
+          return {
+            cmd: "pnpm",
+            args: ["dev", "--", "--hostname", "0.0.0.0"],
+          };
+
+        case "yarn":
+          return {
+            cmd: "yarn",
+            args: ["dev", "--hostname", "0.0.0.0"],
+          };
+
+        case "bun":
+          return {
+            cmd: "bun",
+            args: ["run", "dev", "--hostname", "0.0.0.0"],
+          };
+
+        default:
+          return {
+            cmd: "npm",
+            args: ["run", "dev", "--", "--hostname", "0.0.0.0"],
+          };
+      }
+    },
   },
 
   {
@@ -51,11 +93,32 @@ export const frameworks: Framework[] = [
       );
     },
 
-    command() {
-      return {
-        cmd: "npm",
-        args: ["run", "dev", "--", "--host"]
-      };
-    }
-  }
+    command(pm) {
+      switch (pm) {
+        case "pnpm":
+          return {
+            cmd: "pnpm",
+            args: ["dev", "--host"],
+          };
+
+        case "yarn":
+          return {
+            cmd: "yarn",
+            args: ["dev", "--host"],
+          };
+
+        case "bun":
+          return {
+            cmd: "bun",
+            args: ["run", "dev", "--host"],
+          };
+
+        default:
+          return {
+            cmd: "npm",
+            args: ["run", "dev", "--", "--host"],
+          };
+      }
+    },
+  },
 ];

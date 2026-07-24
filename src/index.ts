@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 
-import { Command } from "commander";
 import { runCommand } from "./commands/run.js";
 
-const program = new Command();
+const command = process.argv[2];
 
-program
-  .name("leto")
-  .description("zero-friction local development.")
-  .version("0.1.0");
+switch (command) {
+  case "run":
+    await runCommand();
+    break;
 
-program
-  .command("run")
-  .description("start your project & generate a QR code.")
-  .action(runCommand);
+  case "--help":
+  case "-h":
+  default:
+    console.log(`
+leto v0.1
 
-program.parse();
+usage:
+  leto run
+`);
+}
