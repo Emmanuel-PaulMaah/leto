@@ -1,5 +1,6 @@
 import { execa } from "execa";
 import readline from "node:readline";
+import { stripVTControlCharacters } from "node:util";
 
 export interface ServerStarted {
   url: string;
@@ -31,7 +32,8 @@ export async function startServer(
 
     if (fired) return;
 
-    const match = line.match(/Network:\s+(http:\/\/[^\s]+)/);
+    const output = stripVTControlCharacters(line);
+    const match = output.match(/Network:\s+(http:\/\/[^\s]+)/);
 
     if (match) {
       fired = true;

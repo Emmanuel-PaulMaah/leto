@@ -3,22 +3,41 @@
   "version": "0.1.0",
   "description": "Start local dev servers and instantly preview on phones via QR codes.",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "bin": {
-    "leto": "./dist/index.js"
+    "leto": "dist/index.js"
   },
   "scripts": {
     "dev": "tsx src/index.ts",
     "build": "tsc",
     "cli": "tsx src/index.ts",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "prepack": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Emmanuel-PaulMaah/leto.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Emmanuel-PaulMaah/leto/issues"
+  },
+  "homepage": "https://github.com/Emmanuel-PaulMaah/leto#readme",
+  "engines": {
+    "node": "^18.19.0 || >=20.5.0"
   },
   "keywords": [
     "cli",
     "vite",
     "nextjs",
+    "astro",
     "qr",
+    "qr-code",
+    "local-network",
     "development"
   ],
+  "author": "Emmanuel-PaulMaah",
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^26.1.1",

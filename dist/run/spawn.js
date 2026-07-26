@@ -1,5 +1,6 @@
 import { execa } from "execa";
 import readline from "node:readline";
+import { stripVTControlCharacters } from "node:util";
 export async function startServer(cmd, args, onStarted) {
     const subprocess = execa(cmd, args, {
         stdout: "pipe",
@@ -17,7 +18,8 @@ export async function startServer(cmd, args, onStarted) {
         console.log(line);
         if (fired)
             return;
-        const match = line.match(/Network:\s+(http:\/\/[^\s]+)/);
+        const output = stripVTControlCharacters(line);
+        const match = output.match(/Network:\s+(http:\/\/[^\s]+)/);
         if (match) {
             fired = true;
             onStarted?.({
