@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Leto — start your local dev server and open it on your phone with a QR code." />
+    <title>Leto</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f0e8;
+        --ink: #111111;
+        --muted: #5e5850;
+        --line: #d8d1c4;
+        --panel: rgba(255, 255, 255, 0.46);
+        --soft: #ebe5d8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at top, rgba(0, 0, 0, 0.035), transparent 38%),
+          var(--bg);
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      .page {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 32px 20px 40px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .brand-name {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.34em;
+      }
+
+      .brand-note {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 18px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .nav a {
+        padding-bottom: 2px;
+        border-bottom: 1px solid transparent;
+        transition: color 140ms ease, border-color 140ms ease;
+      }
+
+      .nav a:hover {
+        color: var(--ink);
+        border-color: var(--ink);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.04fr 0.96fr;
+        gap: 28px;
+        align-items: start;
+        padding: 66px 0 40px;
+      }
+
+      .eyebrow {
+        margin: 0 0 16px;
+        font-size: 12px;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      h1 {
+        margin: 0;
+        max-width: 10ch;
+        font-size: clamp(44px, 7.4vw, 88px);
+        line-height: 0.94;
+        letter-spacing: -0.06em;
+      }
+
+      .lede {
+        max-width: 58ch;
+        margin: 20px 0 0;
+        font-size: 18px;
+        line-height: 1.65;
+        color: #2b2722;
+      }
+
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 28px;
+      }
+
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 0 18px;
+        border: 1px solid var(--ink);
+        background: var(--ink);
+        color: #fff;
+        font-size: 14px;
+        letter-spacing: 0.02em;
+        transition: transform 140ms ease, opacity 140ms ease, background 140ms ease, color 140ms ease;
+      }
+
+      .cta:hover {
+        transform: translateY(-1px);
+        opacity: 0.96;
+      }
+
+      .cta.secondary {
+        background: transparent;
+        color: var(--ink);
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 22px;
+      }
+
+      .pill {
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.38);
+        padding: 8px 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .panel {
+        display: grid;
+        gap: 16px;
+      }
+
+      .frame {
+        border: 1px solid var(--ink);
+        background: var(--panel);
+      }
+
+      .frame-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid var(--line);
+        padding: 12px 14px;
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .code {
+        margin: 0;
+        padding: 18px 14px 16px;
+        white-space: pre-wrap;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: 14px;
+        line-height: 1.75;
+      }
+
+      .phone {
+        align-self: end;
+        max-width: 360px;
+        margin-left: auto;
+      }
+
+      .phone-shell {
+        border: 1px solid var(--ink);
+        background: rgba(252, 250, 246, 0.9);
+        padding: 16px;
+      }
+
+      .phone-screen {
+        margin-top: 12px;
+        min-height: 320px;
+        border: 1px solid var(--line);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .phone-title {
+        font-size: 13px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border: 1px solid var(--ink);
+        border-radius: 999px;
+        background: var(--ink);
+      }
+
+      .phone-command {
+        margin-top: 4px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: 14px;
+        line-height: 1.75;
+      }
+
+      .dim {
+        color: var(--muted);
+      }
+
+      .section {
+        padding: 24px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .section-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 16px;
+      }
+
+      .section-head h2,
+      .section h2 {
+        margin: 0;
+        font-size: 12px;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .section-head p {
+        margin: 0;
+        max-width: 54ch;
+        color: var(--muted);
+        line-height: 1.6;
+        font-size: 14px;
+      }
+
+      .command-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .command-card {
+        border: 1px solid var(--ink);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.26)),
+          var(--panel);
+        padding: 18px;
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .command-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .command-card h3 {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.1;
+      }
+
+      .copy-button {
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--ink);
+        padding: 8px 11px;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+      }
+
+      .copy-button:hover {
+        transform: translateY(-1px);
+        border-color: var(--ink);
+        background: #fff;
+      }
+
+      .command-line {
+        width: 100%;
+        border: 1px solid var(--ink);
+        background: #fff;
+        padding: 16px 14px;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: 15px;
+        line-height: 1.5;
+        transition: transform 140ms ease, box-shadow 140ms ease;
+      }
+
+      .command-line:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      }
+
+      .prompt {
+        color: var(--muted);
+      }
+
+      .command-card p {
+        margin: 14px 0 0;
+        color: #34302a;
+        line-height: 1.65;
+      }
+
+      .command-card:first-child .command-line {
+        background: #111;
+        color: #fff;
+      }
+
+      .command-card:first-child .prompt {
+        color: rgba(255, 255, 255, 0.72);
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .card {
+        min-height: 160px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 18px;
+      }
+
+      .card h3 {
+        margin: 0 0 10px;
+        font-size: 18px;
+        line-height: 1.2;
+      }
+
+      .card p {
+        margin: 0;
+        color: #34302a;
+        line-height: 1.65;
+      }
+
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .step {
+        border-top: 1px solid var(--ink);
+        padding-top: 14px;
+      }
+
+      .num {
+        font-size: 12px;
+        letter-spacing: 0.24em;
+        color: var(--muted);
+      }
+
+      .step h3 {
+        margin: 10px 0 8px;
+        font-size: 18px;
+      }
+
+      .step p {
+        margin: 0;
+        color: #34302a;
+        line-height: 1.65;
+      }
+
+      .footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 16px;
+        padding-top: 26px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 980px) {
+        .hero,
+        .cards,
+        .flow,
+        .command-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .phone {
+          max-width: none;
+          margin-left: 0;
+        }
+
+        .section-head {
+          flex-direction: column;
+          align-items: start;
+        }
+
+        h1 {
+          max-width: 12ch;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .page {
+          padding: 20px 14px 28px;
+        }
+
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .lede {
+          font-size: 16px;
+        }
+
+        .cta {
+          width: 100%;
+        }
+
+        .nav {
+          gap: 10px 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-name">LETO</div>
+          <div class="brand-note">a quiet desert echo</div>
+        </div>
+
+        <nav class="nav" aria-label="Primary">
+          <a href="#install">Quick start</a>
+          <a href="#what-it-does">What it does</a>
+          <a href="#workflow">Workflow</a>
+          <a href="https://github.com/Emmanuel-PaulMaah/leto" target="_blank" rel="noreferrer">GitHub</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">LOCAL DEV TOOL · PHONE PREVIEW</p>
+          <h1>Open your local server on a phone, without leaving the terminal.</h1>
+          <p class="lede">
+            Leto detects your stack, exposes the server on your network, and prints a QR code you can scan from a real device.
+          </p>
+
+          <div class="cta-row">
+            <a class="cta" href="#install">Quick start</a>
+            <a class="cta secondary" href="https://github.com/Emmanuel-PaulMaah/leto" target="_blank" rel="noreferrer">View source</a>
+          </div>
+
+          <div class="meta" aria-label="Supported tools">
+            <span class="pill">Node 18.19+</span>
+            <span class="pill">Vite</span>
+            <span class="pill">Next.js</span>
+            <span class="pill">Astro</span>
+            <span class="pill">npm</span>
+            <span class="pill">pnpm</span>
+            <span class="pill">yarn</span>
+            <span class="pill">bun</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <section class="frame terminal" aria-label="Terminal preview">
+            <div class="frame-head">
+              <span>TERMINAL</span>
+              <span>LETO RUN</span>
+            </div>
+            <pre class="code">$ leto run
+
+→ detected: vite + pnpm
+→ exposing: http://192.168.1.24:5173
+→ qr: ready
+→ logs: forwarding
+
+  scan with your phone and keep coding.</pre>
+          </section>
+
+          <section class="phone" aria-label="Phone preview">
+            <div class="phone-shell">
+              <div class="frame-head">
+                <span>PHONE</span>
+                <span>PREVIEW</span>
+              </div>
+              <div class="phone-screen">
+                <div class="phone-title">Same app. Same session.</div>
+                <div class="status">
+                  <span class="dot"></span>
+                  QR available on the local network
+                </div>
+                <div class="phone-command">
+                  <div>$ ready</div>
+                  <div class="dim">→ open the site from this device</div>
+                  <div class="dim">→ watch the terminal for logs</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="section section-quickstart" id="install">
+        <div class="section-head">
+          <div>
+            <h2>Quick start</h2>
+            <p>Three commands. One loop. Copy any line and run it immediately.</p>
+          </div>
+        </div>
+
+        <div class="command-grid">
+          <article class="command-card">
+            <div class="command-card-top">
+              <h3>Install</h3>
+              <button class="copy-button" type="button" data-copy="npm install --global leto-cli">Copy</button>
+            </div>
+            <button class="command-line" type="button" data-copy="npm install --global leto-cli">
+              <span class="prompt">$</span>
+              <span>npm install --global leto-cli</span>
+            </button>
+            <p>Install once, then run it in any project.</p>
+          </article>
+
+          <article class="command-card">
+            <div class="command-card-top">
+              <h3>Run</h3>
+              <button class="copy-button" type="button" data-copy="leto run">Copy</button>
+            </div>
+            <button class="command-line" type="button" data-copy="leto run">
+              <span class="prompt">$</span>
+              <span>leto run</span>
+            </button>
+            <p>Detects the stack, starts the preview, and prints the QR.</p>
+          </article>
+
+          <article class="command-card">
+            <div class="command-card-top">
+              <h3>Skip install</h3>
+              <button class="copy-button" type="button" data-copy="npx leto-cli run">Copy</button>
+            </div>
+            <button class="command-line" type="button" data-copy="npx leto-cli run">
+              <span class="prompt">$</span>
+              <span>npx leto-cli run</span>
+            </button>
+            <p>Try it immediately without adding a global package.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="what-it-does">
+        <h2>What it does</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Detects your stack</h3>
+            <p>Finds the framework and package manager before it starts the preview.</p>
+          </article>
+          <article class="card">
+            <h3>Shares on your LAN</h3>
+            <p>Makes the dev server reachable from a phone on the same network.</p>
+          </article>
+          <article class="card">
+            <h3>Keeps logs in view</h3>
+            <p>Forwards the running server output back into the terminal.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="workflow">
+        <h2>Workflow</h2>
+        <div class="flow">
+          <article class="step">
+            <div class="num">01</div>
+            <h3>Run one command</h3>
+            <p>Open a project and run <strong>leto run</strong>.</p>
+          </article>
+          <article class="step">
+            <div class="num">02</div>
+            <h3>Scan the QR</h3>
+            <p>Open the preview on your phone without rebuilding your setup.</p>
+          </article>
+          <article class="step">
+            <div class="num">03</div>
+            <h3>Keep moving</h3>
+            <p>Edit code, watch logs, and test on real hardware in the same loop.</p>
+          </article>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Open source.</span>
+        <span>Local network first.</span>
+        <span>Quiet, minimal, and named with a desert echo.</span>
+      </footer>
+    </main>
+
+    <script>
+      function copyText(text, button) {
+        const original = button.textContent;
+        navigator.clipboard.writeText(text).then(
+          () => {
+            button.textContent = "Copied";
+            button.disabled = true;
+            setTimeout(() => {
+              button.textContent = original;
+              button.disabled = false;
+            }, 1400);
+          },
+          () => {
+            button.textContent = "Failed";
+            setTimeout(() => {
+              button.textContent = original;
+            }, 1400);
+          }
+        );
+      }
+
+      document.querySelectorAll("[data-copy]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const text = el.getAttribute("data-copy");
+          copyText(text, el.closest("article")?.querySelector(".copy-button") || el);
+        });
+      });
+    </script>
+  </body>
+</html>
